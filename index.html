@@ -1,0 +1,395 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="QuizMaster - Create and host exciting live quizzes.">
+    <title>QuizMaster | Live Quiz Platform</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <!-- Navigation -->
+    <header class="navbar">
+        <a href="#" class="logo" onclick="showPage('home')">
+            <span class="logo-icon">Q</span>
+            QuizMaster
+        </a>
+
+        <div class="nav-links">
+            <button class="nav-btn" onclick="showPage('home')">Home</button>
+            <button class="nav-btn" onclick="showPage('join')">Join Game</button>
+            <button class="nav-btn admin-nav" onclick="showPage('login')">
+                Admin Login
+            </button>
+        </div>
+    </header>
+
+    <main>
+
+        <!-- HOME PAGE -->
+        <section id="home" class="page active">
+            <div class="hero">
+                <div class="hero-content">
+                    <span class="tag">THE LIVE QUIZ EXPERIENCE</span>
+
+                    <h1>
+                        Learning is more fun
+                        <span>when you play!</span>
+                    </h1>
+
+                    <p>
+                        Create exciting quizzes, challenge your friends
+                        and discover who knows the most.
+                    </p>
+
+                    <div class="hero-buttons">
+                        <button class="primary-btn" onclick="showPage('join')">
+                            Join a Game →
+                        </button>
+
+                        <button class="secondary-btn" onclick="showPage('login')">
+                            Host a Quiz
+                        </button>
+                    </div>
+
+                    <div class="hero-info">
+                        <div>
+                            <strong>LIVE</strong>
+                            <small>Quiz sessions</small>
+                        </div>
+                        <div>
+                            <strong>FUN</strong>
+                            <small>Learning together</small>
+                        </div>
+                        <div>
+                            <strong>FAST</strong>
+                            <small>Instant answers</small>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="hero-card">
+                    <div class="quiz-icon">🧠</div>
+                    <h2>Ready to Play?</h2>
+                    <p>Enter your game PIN and join the challenge.</p>
+
+                    <button class="primary-btn full-btn"
+                        onclick="showPage('join')">
+                        Let's Play
+                    </button>
+
+                    <div class="floating-shape shape-one">⭐</div>
+                    <div class="floating-shape shape-two">🎯</div>
+                </div>
+            </div>
+
+            <div class="features">
+                <div class="feature-card">
+                    <div class="feature-icon">📝</div>
+                    <h3>Create Quizzes</h3>
+                    <p>Build your own questions and answers.</p>
+                </div>
+
+                <div class="feature-card">
+                    <div class="feature-icon">🎮</div>
+                    <h3>Play Together</h3>
+                    <p>Invite players using a unique game PIN.</p>
+                </div>
+
+                <div class="feature-card">
+                    <div class="feature-icon">🏆</div>
+                    <h3>Compete</h3>
+                    <p>Discover the highest-scoring players.</p>
+                </div>
+            </div>
+        </section>
+
+
+        <!-- ADMIN LOGIN -->
+        <section id="login" class="page">
+            <div class="form-container">
+                <div class="form-icon">🔐</div>
+                <h2>Administrator Login</h2>
+                <p>Sign in to manage your QuizMaster platform.</p>
+
+                <form id="loginForm">
+                    <label for="adminUsername">Username</label>
+                    <input type="text" id="adminUsername"
+                        placeholder="Enter username" required>
+
+                    <label for="adminPassword">Password</label>
+                    <input type="password" id="adminPassword"
+                        placeholder="Enter password" required>
+
+                    <button type="submit" class="primary-btn full-btn">
+                        Login to Dashboard
+                    </button>
+                </form>
+
+                <p class="hint">
+                    Demo login: admin / quiz123
+                </p>
+                <button class="text-btn" onclick="showPage('home')">
+                    ← Back Home
+                </button>
+            </div>
+        </section>
+
+
+        <!-- ADMIN DASHBOARD -->
+        <section id="dashboard" class="page">
+            <div class="dashboard-header">
+                <div>
+                    <span class="tag">ADMINISTRATION</span>
+                    <h1>Welcome, Administrator! 👋</h1>
+                    <p>Manage your quizzes and host live games.</p>
+                </div>
+
+                <button class="secondary-btn" onclick="logout()">
+                    Logout
+                </button>
+            </div>
+
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <span>📚</span>
+                    <h2 id="quizCount">0</h2>
+                    <p>Total Quizzes</p>
+                </div>
+
+                <div class="stat-card">
+                    <span>❓</span>
+                    <h2 id="questionCount">0</h2>
+                    <p>Total Questions</p>
+                </div>
+
+                <div class="stat-card">
+                    <span>🎮</span>
+                    <h2 id="gameCount">0</h2>
+                    <p>Games Hosted</p>
+                </div>
+            </div>
+
+            <div class="dashboard-actions">
+                <button class="primary-btn" onclick="showPage('create')">
+                    + Create New Quiz
+                </button>
+            </div>
+
+            <div class="section-heading">
+                <h2>My Quizzes</h2>
+            </div>
+
+            <div id="quizList" class="quiz-list"></div>
+        </section>
+
+
+        <!-- CREATE QUIZ -->
+        <section id="create" class="page">
+            <div class="editor-container">
+                <button class="text-btn" onclick="showPage('dashboard')">
+                    ← Back to Dashboard
+                </button>
+
+                <h1>Create a New Quiz</h1>
+                <p>Give your quiz a title and add questions.</p>
+
+                <form id="quizForm">
+                    <label for="quizTitle">Quiz Title</label>
+                    <input type="text" id="quizTitle"
+                        placeholder="Example: General Knowledge Challenge"
+                        required>
+
+                    <label for="quizDescription">Description</label>
+                    <textarea id="quizDescription"
+                        placeholder="Describe your quiz..." rows="3"></textarea>
+
+                    <label for="questionTime">Time per question</label>
+                    <select id="questionTime">
+                        <option value="10">10 seconds</option>
+                        <option value="15">15 seconds</option>
+                        <option value="20" selected>20 seconds</option>
+                        <option value="30">30 seconds</option>
+                        <option value="60">60 seconds</option>
+                    </select>
+
+                    <div class="section-heading">
+                        <h2>Questions</h2>
+                        <span id="questionNumber">0 Questions</span>
+                    </div>
+
+                    <div id="questionContainer"></div>
+
+                    <button type="button" class="secondary-btn full-btn"
+                        onclick="addQuestion()">
+                        + Add Question
+                    </button>
+
+                    <button type="submit" class="primary-btn full-btn">
+                        Save Quiz
+                    </button>
+                </form>
+            </div>
+        </section>
+
+
+        <!-- JOIN GAME -->
+        <section id="join" class="page">
+            <div class="form-container">
+                <div class="form-icon">🎮</div>
+                <h2>Join a Game</h2>
+                <p>Enter the game PIN provided by your host.</p>
+
+                <form id="joinForm">
+                    <label for="gamePin">Game PIN</label>
+                    <input type="text" id="gamePin"
+                        placeholder="Enter 6-digit PIN"
+                        maxlength="6" inputmode="numeric" required>
+
+                    <label for="playerName">Your Nickname</label>
+                    <input type="text" id="playerName"
+                        placeholder="Enter your nickname" required>
+                        <!-- PLAYER AVATAR SELECTION -->
+<div class="avatar-section">
+    <h3>Choose Your Avatar</h3>
+    <p>Click a character to see its dance!</p>
+
+    <div class="avatar-grid">
+
+        <button type="button" class="avatar-btn"
+            onclick="selectAvatar('😀', this)">😀</button>
+
+        <button type="button" class="avatar-btn"
+            onclick="selectAvatar('😎', this)">😎</button>
+
+        <button type="button" class="avatar-btn"
+            onclick="selectAvatar('🤓', this)">🤓</button>
+
+        <button type="button" class="avatar-btn"
+            onclick="selectAvatar('🥳', this)">🥳</button>
+
+        <button type="button" class="avatar-btn"
+            onclick="selectAvatar('🐼', this)">🐼</button>
+
+        <button type="button" class="avatar-btn"
+            onclick="selectAvatar('🦊', this)">🦊</button>
+
+    </div>
+</div>
+
+                    <button type="submit" class="primary-btn full-btn">
+                        Join Game →
+                    </button>
+                </form>
+
+                <p class="hint">
+                    Ask your host for the game PIN.
+                </p>
+            </div>
+        </section>
+
+
+        <!-- HOST GAME -->
+        <section id="host" class="page">
+            <div class="host-container">
+                <span class="tag">HOST CONTROL PANEL</span>
+                <h1 id="hostQuizTitle">Your Live Quiz</h1>
+                <p>Share this PIN with your players.</p>
+
+                <div class="pin-box">
+                    <small>GAME PIN</small>
+                    <h1 id="displayPin">000000</h1>
+                    <button class="secondary-btn" onclick="copyPin()">
+                        Copy PIN
+                    </button>
+                </div>
+
+                <div class="host-info">
+                    <div>
+                        <h2 id="hostPlayerCount">0</h2>
+                        <p>Players Joined</p>
+                    </div>
+                    <div>
+                        <h2 id="hostQuestionCount">0</h2>
+                        <p>Questions</p>
+                    </div>
+                </div>
+
+                <div id="playerWaitingList" class="waiting-list">
+                    <p>Waiting for players to join...</p>
+                </div>
+
+                <button id="startGameBtn" class="primary-btn full-btn"
+                    onclick="startGame()">
+                    Start Game
+                </button>
+
+                <button class="text-btn" onclick="showPage('dashboard')">
+                    Back to Dashboard
+                </button>
+            </div>
+        </section>
+
+
+        <!-- PLAYER WAITING -->
+        <section id="waiting" class="page">
+            <div class="form-container">
+                <div class="form-icon">⏳</div>
+                <h2>You're in!</h2>
+                <p id="waitingMessage">Waiting for the host to start the game.</p>
+                <div class="loading-circle"></div>
+                <button class="text-btn" onclick="showPage('join')">
+                    Leave Game
+                </button>
+            </div>
+        </section>
+
+
+        <!-- GAME PLAY -->
+        <section id="play" class="page">
+            <div class="play-container">
+                <div class="play-header">
+                    <span id="questionProgress">Question 1</span>
+                    <span id="timerDisplay">20s</span>
+                </div>
+
+                <div class="progress-track">
+                    <div id="progressBar"></div>
+                </div>
+
+                <h1 id="questionText">Question goes here</h1>
+
+                <div id="answerOptions" class="answer-grid"></div>
+
+                <p id="answerFeedback"></p>
+            </div>
+        </section>
+
+
+        <!-- RESULTS -->
+        <section id="results" class="page">
+            <div class="form-container">
+                <div class="form-icon">🏆</div>
+                <h1>Quiz Completed!</h1>
+                <h2 id="finalScore">Your Score: 0</h2>
+                <p id="finalMessage">Great effort!</p>
+
+                <button class="primary-btn full-btn"
+                    onclick="showPage('home')">
+                    Back Home
+                </button>
+            </div>
+        </section>
+
+    </main>
+
+    <footer>
+        <p>© 2026 QuizMaster. Learn, Play and Compete.</p>
+    </footer>
+
+    <script src="http://localhost:3000/socket.io/socket.io.js"></script>
+    <script src="script.js"></script>
+</body>
+</html>
