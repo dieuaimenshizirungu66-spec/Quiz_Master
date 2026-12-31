@@ -6,7 +6,7 @@
 // APPLICATION DATA
 
 // CONNECT TO QUIZMASTER BACKEND
-const socket = io("http://localhost:3000");
+const socket = io("http://localhost:8080");
 
 let quizzes = JSON.parse(localStorage.getItem("quizMasterQuizzes")) || [];
 let currentQuiz = null;
@@ -37,21 +37,53 @@ function showPage(pageId) {
 }
 
 
-// ADMIN LOGIN
 
-document.getElementById("loginForm").addEventListener("submit", function(event) {
+// ADMIN LOGIN - CONNECT TO BACKEND
+
+document.getElementById("loginForm").addEventListener("submit", async function(event) {
     event.preventDefault();
 
-    const username = document.getElementById("adminUsername").value.trim();
+    const email = document.getElementById("adminUsername").value.trim();
     const password = document.getElementById("adminPassword").value;
 
-    if (username === "admin" && password === "quiz123") {
+    const message = document.getElementById("adminLoginMessage");
+
+    message.textContent = "Logging in...";
+
+    try {
+        const response = await fetch("http://localhost:8080/api/auth/signin", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({
+                email,
+                password
+            })
+        });
+
+        const data = await response.json();
+
+        if (!response.ok) {
+            throw new Error(data.message || "Login failed.");
+        }
+
+        // SAVE LOGIN INFORMATION
+        localStorage.setItem("quizMasterToken", data.token);
+        localStorage.setItem("quizMasterUser", JSON.stringify(data.user));
+
+        message.textContent = "Login successful!";
+
+        // OPEN ADMIN DASHBOARD
         showPage("dashboard");
         updateDashboard();
-    } else {
-        alert("Incorrect username or password!");
+
+    } catch (error) {
+        message.textContent = error.message;
+        console.error("Admin login error:", error);
     }
 });
+
 
 
 function logout() {
@@ -277,7 +309,7 @@ async function hostQuiz(quizId) {
     }
 
     try {
-        const response = await fetch("http://localhost:3000/api/games", {
+        const response = await fetch("http://localhost:8080/api/games", {
             method: "POST",
             headers: {
                 "Content-Type": "application/json"

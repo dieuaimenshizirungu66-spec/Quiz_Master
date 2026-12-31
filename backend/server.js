@@ -1,14 +1,27 @@
+require("dotenv").config();
 
 const express = require("express");
 const http = require("http");
 const { Server } = require("socket.io");
 const cors = require("cors");
+const mongoose = require("mongoose");
+const authRoutes = require("./routes/authRoutes");
+
+// CONNECT TO MONGODB
+mongoose.connect(process.env.DATABASE_URL)
+    .then(() => {
+        console.log("MongoDB connected successfully!");
+    })
+    .catch((error) => {
+        console.error("MongoDB connection error:", error);
+    });
 
 const app = express();
 const server = http.createServer(app);
 
 app.use(cors());
 app.use(express.json());
+app.use("/api/auth", authRoutes);
 
 const io = new Server(server, {
     cors: {
@@ -267,7 +280,7 @@ io.on("connection", (socket) => {
 });
 
 // Start server
-const PORT = 3000;
+const PORT = process.env.PORT || 8080;
 
 server.listen(PORT, "0.0.0.0", () => {
     console.log(`QuizMaster server running on port ${PORT}`);

@@ -114,19 +114,33 @@
                 <h2>Administrator Login</h2>
                 <p>Sign in to manage your QuizMaster platform.</p>
 
-                <form id="loginForm">
-                    <label for="adminUsername">Username</label>
-                    <input type="text" id="adminUsername"
-                        placeholder="Enter username" required>
+                
+<form id="loginForm">
 
-                    <label for="adminPassword">Password</label>
-                    <input type="password" id="adminPassword"
-                        placeholder="Enter password" required>
+    <label for="adminUsername">Email Address</label>
+    <input
+        type="email"
+        id="adminUsername"
+        placeholder="Enter your registered email"
+        required
+    >
 
-                    <button type="submit" class="primary-btn full-btn">
-                        Login to Dashboard
-                    </button>
-                </form>
+    <label for="adminPassword">Password</label>
+    <input
+        type="password"
+        id="adminPassword"
+        placeholder="Enter password"
+        required
+    >
+
+    <button type="submit" class="primary-btn full-btn">
+        Login to Dashboard
+    </button>
+
+    <p id="adminLoginMessage"></p>
+
+</form>
+
 
                 <p class="hint">
                     Demo login: admin / quiz123
@@ -389,7 +403,7 @@
         <p>© 2026 QuizMaster. Learn, Play and Compete.</p>
     </footer>
 
-    <script src="http://localhost:3000/socket.io/socket.io.js"></script>
+    <script src="http://localhost:8080/socket.io/socket.io.js"></script>
     <script src="script.js"></script>
 </body>
 </html>
