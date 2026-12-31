@@ -82,6 +82,38 @@ button {
     color: var(--primary);
 }
 
+/* SIGN UP BUTTON */
+.nav-links a[href="signup.html"] {
+    background: var(--primary);
+    color: white;
+    padding: 10px 20px;
+    border-radius: 8px;
+    font-weight: 600;
+    text-decoration: none;
+    transition: 0.3s ease;
+}
+
+.nav-links a[href="signup.html"]:hover {
+    opacity: 0.85;
+    transform: translateY(-2px);
+}
+
+/* SIGN IN BUTTON */
+.nav-links a[href="signin.html"] {
+    border: 1px solid var(--primary);
+    color: var(--primary);
+    padding: 9px 20px;
+    border-radius: 8px;
+    font-weight: 600;
+    text-decoration: none;
+    transition: 0.3s ease;
+}
+
+.nav-links a[href="signin.html"]:hover {
+    background: var(--primary);
+    color: white;
+}
+
 .admin-nav {
     background: #eeeaff;
     color: var(--primary);

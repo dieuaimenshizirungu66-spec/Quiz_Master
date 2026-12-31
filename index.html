@@ -10,21 +10,38 @@
 </head>
 <body>
 
-    <!-- Navigation -->
-    <header class="navbar">
-        <a href="#" class="logo" onclick="showPage('home')">
-            <span class="logo-icon">Q</span>
-            QuizMaster
+<!-- Navigation -->
+<header class="navbar">
+
+    <a href="#" class="logo" onclick="showPage('home')">
+        <span class="logo-icon">Q</span>
+        QuizMaster
+    </a>
+
+    <div class="nav-links">
+
+        <button class="nav-btn" onclick="showPage('home')">
+            Home
+        </button>
+
+        <button class="nav-btn" onclick="showPage('join')">
+            Join Game
+        </button>
+
+        <a href="signup.html" class="nav-btn">
+            Sign Up
         </a>
 
-        <div class="nav-links">
-            <button class="nav-btn" onclick="showPage('home')">Home</button>
-            <button class="nav-btn" onclick="showPage('join')">Join Game</button>
-            <button class="nav-btn admin-nav" onclick="showPage('login')">
-                Admin Login
-            </button>
-        </div>
-    </header>
+        <a href="signin.html" class="nav-btn">
+            Sign In
+        </a>
+
+        <button class="nav-btn admin-nav" onclick="showPage('login')">
+            Admin Login
+        </button>
+
+    </div>
+</header>
 
     <main>
 

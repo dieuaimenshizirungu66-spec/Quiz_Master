@@ -100,7 +100,38 @@ function saveQuizzes() {
 
 // DASHBOARD
 
-function updateDashboard() {
+
+async function updateDashboard() {
+    const token = localStorage.getItem("quizMasterToken");
+
+    // FETCH QUIZZES FROM THE BACKEND
+    try {
+        const response = await fetch("http://localhost:8080/api/quizzes", {
+            method: "GET",
+            headers: {
+                "Authorization": `Bearer ${token}`
+            }
+        });
+
+        if (!response.ok) {
+            throw new Error("Could not load your quizzes.");
+        }
+
+        const data = await response.json();
+
+        // Update the quizzes array with database results
+        quizzes = data.quizzes.map(quiz => ({
+            ...quiz,
+            id: quiz._id
+        }));
+
+    } catch (error) {
+        console.error("Dashboard error:", error);
+        alert("Could not load quizzes. Please sign in again.");
+        return;
+    }
+
+    // UPDATE DASHBOARD STATISTICS
     document.getElementById("quizCount").textContent = quizzes.length;
 
     const totalQuestions = quizzes.reduce((total, quiz) => {
@@ -110,6 +141,7 @@ function updateDashboard() {
     document.getElementById("questionCount").textContent = totalQuestions;
     document.getElementById("gameCount").textContent = gameCount;
 
+    // DISPLAY QUIZZES
     const quizList = document.getElementById("quizList");
     quizList.innerHTML = "";
 
@@ -148,6 +180,7 @@ function updateDashboard() {
         quizList.appendChild(card);
     });
 }
+
 
 
 // CREATE QUESTIONS
@@ -214,9 +247,10 @@ function updateQuestionNumber() {
 }
 
 
-// SAVE NEW QUIZ
 
-document.getElementById("quizForm").addEventListener("submit", function(event) {
+// SAVE NEW QUIZ TO MONGODB
+
+document.getElementById("quizForm").addEventListener("submit", async function(event) {
     event.preventDefault();
 
     const title = document.getElementById("quizTitle").value.trim();
@@ -261,26 +295,51 @@ document.getElementById("quizForm").addEventListener("submit", function(event) {
     }
 
     const newQuiz = {
-        id: Date.now(),
         title,
         description,
         time,
         questions
     };
 
-    quizzes.push(newQuiz);
-    saveQuizzes();
+    const token = localStorage.getItem("quizMasterToken");
 
-    document.getElementById("quizForm").reset();
-    document.getElementById("questionContainer").innerHTML = "";
-    questionCounter = 0;
-    updateQuestionNumber();
+    if (!token) {
+        alert("Please sign in before saving a quiz.");
+        return;
+    }
 
-    alert("Your quiz has been saved successfully!");
+    try {
+        const response = await fetch("http://localhost:8080/api/quizzes", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json",
+                "Authorization": `Bearer ${token}`
+            },
+            body: JSON.stringify(newQuiz)
+        });
 
-    updateDashboard();
-    showPage("dashboard");
+        const data = await response.json();
+
+        if (!response.ok) {
+            throw new Error(data.message || "Could not save quiz.");
+        }
+
+        document.getElementById("quizForm").reset();
+        document.getElementById("questionContainer").innerHTML = "";
+        questionCounter = 0;
+        updateQuestionNumber();
+
+        alert("Your quiz has been saved successfully!");
+
+        await updateDashboard();
+        showPage("dashboard");
+
+    } catch (error) {
+        console.error("Quiz saving error:", error);
+        alert(error.message);
+    }
 });
+
 
 
 // DELETE QUIZ
@@ -309,15 +368,18 @@ async function hostQuiz(quizId) {
     }
 
     try {
-        const response = await fetch("http://localhost:8080/api/games", {
-            method: "POST",
-            headers: {
-                "Content-Type": "application/json"
-            },
-            body: JSON.stringify({
-                quiz: currentQuiz
-            })
-        });
+       const token = localStorage.getItem("quizMasterToken");
+
+const response = await fetch("http://localhost:8080/api/games", {
+    method: "POST",
+    headers: {
+        "Content-Type": "application/json",
+        "Authorization": `Bearer ${token}`
+    },
+    body: JSON.stringify({
+        quiz: currentQuiz
+    })
+});
 
         if (!response.ok) {
             throw new Error("Could not create the game.");

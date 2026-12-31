@@ -6,6 +6,9 @@ const { Server } = require("socket.io");
 const cors = require("cors");
 const mongoose = require("mongoose");
 const authRoutes = require("./routes/authRoutes");
+const hostInvitationRoutes = require("./routes/hostInvitationRoutes");
+const Quiz = require("./models/Quiz");
+const { protect, authorize } = require("./middleware/authMiddleware");
 
 // CONNECT TO MONGODB
 mongoose.connect(process.env.DATABASE_URL)
@@ -22,6 +25,7 @@ const server = http.createServer(app);
 app.use(cors());
 app.use(express.json());
 app.use("/api/auth", authRoutes);
+app.use("/api/host-invitations", hostInvitationRoutes);
 
 const io = new Server(server, {
     cors: {
@@ -50,33 +54,142 @@ app.get("/", (req, res) => {
 });
 
 
- // Create a game
-app.post("/api/games", (req, res) => {
-    const { quiz } = req.body;
+ // CREATE A GAME
+app.post(
+    "/api/games",
+    protect,
+    authorize("host", "superadmin"),
+    async (req, res) => {
+        try {
+            const { quiz } = req.body;
 
-    if (!quiz || !quiz.questions || quiz.questions.length === 0) {
-        return res.status(400).json({
-            message: "A quiz with at least one question is required."
-        });
+            if (
+                !quiz ||
+                !quiz.title ||
+                !quiz.questions ||
+                quiz.questions.length === 0
+            ) {
+                return res.status(400).json({
+                    message: "A quiz with at least one question is required."
+                });
+            }
+
+            // SAVE QUIZ TO MONGODB
+            const savedQuiz = await Quiz.create({
+                title: quiz.title,
+                questions: quiz.questions,
+                time: quiz.time,
+                createdBy: req.user._id
+            });
+
+            // GENERATE GAME PIN
+            const pin = generatePIN();
+
+            // STORE ACTIVE GAME
+            games.set(pin, {
+                title: quiz.title,
+                questions: quiz.questions,
+                time: quiz.time,
+                players: [],
+                currentQuestion: 0,
+                status: "waiting",
+                hostId: null,
+                quizId: savedQuiz._id,
+                accountHostId: req.user._id
+            });
+
+            res.status(201).json({
+                message: "Game created successfully!",
+                pin,
+                quizId: savedQuiz._id
+            });
+
+        } catch (error) {
+            console.error("Game creation error:", error);
+
+            res.status(500).json({
+                message: "Could not create game."
+            });
+        }
     }
+);
 
-    const pin = generatePIN();
+// GET QUIZZES BELONGING TO THE LOGGED-IN USER
+app.get(
+    "/api/quizzes",
+    protect,
+    authorize("host", "superadmin"),
+    async (req, res) => {
+        try {
+            let quizzes;
 
-    games.set(pin, {
-        title: quiz.title,
-        questions: quiz.questions,
-        time: quiz.time,
-        players: [],
-        currentQuestion: 0,
-        status: "waiting",
-        hostId: null
-    });
+            if (req.user.role === "superadmin") {
+                // Super Admin can see all quizzes
+                quizzes = await Quiz.find()
+                    .sort({ createdAt: -1 });
+            } else {
+                // Hosts can see only their own quizzes
+                quizzes = await Quiz.find({
+                    createdBy: req.user._id
+                }).sort({ createdAt: -1 });
+            }
 
-    res.json({
-        message: "Game created successfully!",
-        pin
-    });
-});
+            res.status(200).json({
+                success: true,
+                count: quizzes.length,
+                quizzes
+            });
+
+        } catch (error) {
+            console.error("Fetching quizzes error:", error);
+
+            res.status(500).json({
+                message: "Could not fetch quizzes."
+            });
+        }
+    }
+);
+
+
+// SAVE A NEW QUIZ TO MONGODB
+app.post(
+    "/api/quizzes",
+    protect,
+    authorize("host", "superadmin"),
+    async (req, res) => {
+        try {
+            const { title, description, questions, time } = req.body;
+
+            if (!title || !questions || questions.length === 0) {
+                return res.status(400).json({
+                    message: "A quiz title and at least one question are required."
+                });
+            }
+
+            const savedQuiz = await Quiz.create({
+                title,
+                description,
+                questions,
+                time,
+                createdBy: req.user._id
+            });
+
+            res.status(201).json({
+                success: true,
+                message: "Quiz saved successfully!",
+                quiz: savedQuiz
+            });
+
+        } catch (error) {
+            console.error("Quiz saving error:", error);
+
+            res.status(500).json({
+                message: "Could not save quiz."
+            });
+        }
+    }
+);
+
 
 
 // Socket.IO connections

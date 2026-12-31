@@ -74,7 +74,8 @@ router.post("/signup", async (req, res) => {
             user: {
                 id: newUser._id,
                 fullName: newUser.fullName,
-                email: newUser.email
+                email: newUser.email,
+                role: newUser.role
             }
         });
 
@@ -136,10 +137,11 @@ router.post("/signin", async (req, res) => {
             message: "Login successful!",
             token,
             user: {
-                id: user._id,
-                fullName: user.fullName,
-                email: user.email
-            }
+    id: user._id,
+    fullName: user.fullName,
+    email: user.email,
+    role: user.role
+}
         });
 
     } catch (error) {
